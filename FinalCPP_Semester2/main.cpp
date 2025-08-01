@@ -7,13 +7,13 @@
 #include <typeinfo>
 #include <ostream>
 #include <fstream>
-using std::string;
-using std::list;
 using std::ifstream;
+using std::list;
+using std::string;
 
-//Menu stuff
+// Menu stuff
 WINDOW *wt, *wm, *ws;
-//Menu stuff
+// Menu stuff
 
 #include "TaxDeclaration.h"
 #include "TaxDeclaration.cpp"
@@ -22,45 +22,66 @@ WINDOW *wt, *wm, *ws;
 #include "CorporateTaxDeclaration.h"
 #include "CorporateTaxDeclaration.cpp"
 
-void top_ten_each_kind(list<TaxDeclaration*> **);
-void print_prompt(int , const char *);
-void yo_wait(int, const char*);
-void cancel_tax_declaration(list<TaxDeclaration*> li);
-void general_edit(list<TaxDeclaration*> li, int choice);
-void print_list_short(list<TaxDeclaration*>, int, int);
-void add_new_corporate(list<TaxDeclaration*>**, char **, int);
-void add_new_personal(list<TaxDeclaration*>**);
+void top_ten_each_kind(list<TaxDeclaration *> **);
+void print_prompt(int, const char *);
+void yo_wait(int, const char *);
+void cancel_tax_declaration(list<TaxDeclaration *> li);
+void general_edit(list<TaxDeclaration *> li, int choice);
+void print_list_short(list<TaxDeclaration *>, int, int);
+void add_new_corporate(list<TaxDeclaration *> **, char **, int);
+void add_new_personal(list<TaxDeclaration *> **);
 void init_screen();
 void menu();
-void submenu_4(list<TaxDeclaration*>*);
-void submenu_2(list<TaxDeclaration*>*);
-void submenu_1(list<TaxDeclaration*>*);
+void submenu_4(list<TaxDeclaration *> *);
+void submenu_2(list<TaxDeclaration *> *);
+void submenu_1(list<TaxDeclaration *> *);
 
-int main(){
+int main()
+{
 	init_screen();
 	menu();
 	endwin();
 	return 0;
 }
 
-//############################################################################### GENERAL PURPOSE STUFF ###############################################################################
+// ############################################################################### GENERAL PURPOSE STUFF ###############################################################################
 
-//Print some critical details of each Tax Declaration for choosing one of them for choice 2, and choice 3
+// Print some critical details of each Tax Declaration for choosing one of them for choice 2, and choice 3
 
-void print_list_short(list<TaxDeclaration*> li, int print_what, int flag = 0){ //"print_what" is a choice among 0,1,2 where 0 prints everything, 1 prints Corporate and 2 prints Personal
+void print_list_short(list<TaxDeclaration *> li, int print_what, int flag = 0)
+{ //"print_what" is a choice among 0,1,2 where 0 prints everything, 1 prints Corporate and 2 prints Personal
 	werase(wm);
 	wrefresh(wm);
 	PersonalTaxDeclaration ptd_reference;
 	CorporateTaxDeclaration ctd_reference;
-	list<TaxDeclaration*>::iterator it;
-	int counter=0;
-	for(it = li.begin(); li.end() != it; it++){
-		switch (print_what) {
-			case 0:(*it)->short_display(counter, flag);counter = counter + 4;; break;
-			case 1:if(typeid(ctd_reference) == typeid(*(*it))){ (*it)->short_display(counter, flag); counter = counter + 4;} break;
-			case 2:if(typeid(ptd_reference) == typeid(*(*it))){ (*it)->short_display(counter, flag); counter = counter + 4;} break;
+	list<TaxDeclaration *>::iterator it;
+	int counter = 0;
+	for (it = li.begin(); li.end() != it; it++)
+	{
+		switch (print_what)
+		{
+		case 0:
+			(*it)->short_display(counter, flag);
+			counter = counter + 4;
+			;
+			break;
+		case 1:
+			if (typeid(ctd_reference) == typeid(*(*it)))
+			{
+				(*it)->short_display(counter, flag);
+				counter = counter + 4;
+			}
+			break;
+		case 2:
+			if (typeid(ptd_reference) == typeid(*(*it)))
+			{
+				(*it)->short_display(counter, flag);
+				counter = counter + 4;
+			}
+			break;
 		}
-		if (counter == 16){
+		if (counter == 16)
+		{
 			counter = 0;
 			yo_wait(18, "Press anything for more.");
 			werase(wm);
@@ -68,32 +89,38 @@ void print_list_short(list<TaxDeclaration*> li, int print_what, int flag = 0){ /
 	}
 }
 
-//Print a list of the top 10 declarations (needed in choice 4.c)
+// Print a list of the top 10 declarations (needed in choice 4.c)
 
-void print_for_top_ten(int size, string *afm, list<TaxDeclaration*> ***li, int flag){
-  werase(wm);
-  wrefresh(wm);
-  list<TaxDeclaration*>::iterator it;
-  int counter = 0;
-  for (int i = 0; i < 10 && i < size; i++){
-    for(it = (***li).begin(); (***li).end() != it; it++){
-      if(afm[i] == (*it)->get_afm()){
-        (*it)->short_display(counter, flag);
-        counter = counter + 5;
-        break;
-      }
-    }
-    if (counter == 15){
-		counter = 0;
-		yo_wait(18, "Press anything for more.");
-		werase(wm);
+void print_for_top_ten(int size, string *afm, list<TaxDeclaration *> ***li, int flag)
+{
+	werase(wm);
+	wrefresh(wm);
+	list<TaxDeclaration *>::iterator it;
+	int counter = 0;
+	for (int i = 0; i < 10 && i < size; i++)
+	{
+		for (it = (***li).begin(); (***li).end() != it; it++)
+		{
+			if (afm[i] == (*it)->get_afm())
+			{
+				(*it)->short_display(counter, flag);
+				counter = counter + 5;
+				break;
+			}
+		}
+		if (counter == 15)
+		{
+			counter = 0;
+			yo_wait(18, "Press anything for more.");
+			werase(wm);
+		}
 	}
-  }
 }
 
-//Get user input for choice 2 and choice 3, choosing a Tax Declaration by the IRS Number
+// Get user input for choice 2 and choice 3, choosing a Tax Declaration by the IRS Number
 
-void get_user_choice(char *choice, int size){
+void get_user_choice(char *choice, int size)
+{
 	curs_set(1);
 	echo();
 	mvwgetnstr(wm, 18, 23, choice, size);
@@ -101,9 +128,10 @@ void get_user_choice(char *choice, int size){
 	noecho();
 }
 
-//Gets user input for double numbers
+// Gets user input for double numbers
 
-void get_user_choice_double(double *num, int size){
+void get_user_choice_double(double *num, int size)
+{
 	char *temp = new char[size];
 	curs_set(1);
 	echo();
@@ -114,16 +142,18 @@ void get_user_choice_double(double *num, int size){
 	delete[] temp;
 }
 
-//This function tells you how many TaxDeclarations have a Tax more than the value given.
+// This function tells you how many TaxDeclarations have a Tax more than the value given.
 
-void decl_more_than_x(list<TaxDeclaration*> **li){
+void decl_more_than_x(list<TaxDeclaration *> **li)
+{
 	double x;
 	int counter = 0;
 
 	print_prompt(15, "Give any amount of money:");
 	get_user_choice_double(&x, 12);
-	list<TaxDeclaration*>::iterator it;
-	for(it = (**li).begin(); (**li).end() != it; it++){
+	list<TaxDeclaration *>::iterator it;
+	for (it = (**li).begin(); (**li).end() != it; it++)
+	{
 		counter = counter + (*it)->tax_more_than_x(x);
 	}
 	mvwprintw(wm, 16, 5, "Declarations with Tax over %f : %d", x, counter);
@@ -132,15 +162,17 @@ void decl_more_than_x(list<TaxDeclaration*> **li){
 	werase(wm);
 }
 
-//Function that tells you how many TaxDeclarations have costs more than X or have at least one receipt
+// Function that tells you how many TaxDeclarations have costs more than X or have at least one receipt
 
-void have_receipts_or_costs(list<TaxDeclaration*> **li){
+void have_receipts_or_costs(list<TaxDeclaration *> **li)
+{
 	double x;
 	int counter = 0;
 	print_prompt(15, "Give any amount of money:");
 	get_user_choice_double(&x, 12);
-	list<TaxDeclaration*>::iterator it;
-	for(it = (**li).begin(); (**li).end() != it; it++){
+	list<TaxDeclaration *>::iterator it;
+	for (it = (**li).begin(); (**li).end() != it; it++)
+	{
 		counter = counter + (*it)->receipts_costs(x);
 	}
 	mvwprintw(wm, 16, 5, "Declarations with costs over %f or with receipts: %d", x, counter);
@@ -149,16 +181,19 @@ void have_receipts_or_costs(list<TaxDeclaration*> **li){
 	werase(wm);
 }
 
-//Function that takes the list as input and marks a TaxDeclaration as invalid.
+// Function that takes the list as input and marks a TaxDeclaration as invalid.
 
-void cancel_tax_declaration(list<TaxDeclaration*> li){
+void cancel_tax_declaration(list<TaxDeclaration *> li)
+{
 	char AFM_choice[9];
 	print_list_short(li, 0);
 	print_prompt(18, "Choose by AFM:");
 	get_user_choice(AFM_choice, 8);
-	list<TaxDeclaration*>::iterator it;
-	for(it = li.begin(); li.end() != it; it++){
-		if ((*it)->get_afm() == AFM_choice){
+	list<TaxDeclaration *>::iterator it;
+	for (it = li.begin(); li.end() != it; it++)
+	{
+		if ((*it)->get_afm() == AFM_choice)
+		{
 			(*it)->cancel_it();
 			yo_wait(19, "Cancellation Successful! Press anything to return.");
 			break;
@@ -166,44 +201,54 @@ void cancel_tax_declaration(list<TaxDeclaration*> li){
 	}
 }
 
-//Function that takes the list as input and depending on the "choice" we pass in, changes something.
-//each choice is described in the comments inside the function.
+// Function that takes the list as input and depending on the "choice" we pass in, changes something.
+// each choice is described in the comments inside the function.
 
-void general_edit(list<TaxDeclaration*> li, int choice){
+void general_edit(list<TaxDeclaration *> li, int choice)
+{
 	char AFM_choice[8];
-	//Choice 0:Income(Applies to everyone)
-	//Choice 1:Costs(Applies to CorporateTaxDeclaration)
-	//Choice 2:Receipt count(Applies to PersonalTaxDeclaration)
-	//Choice 3:Address(Applies to everyone)
-	if(choice == 0 || choice == 3) print_list_short(li, 0);
-	else if(choice == 1) print_list_short(li, 1);
-	else if(choice == 2) print_list_short(li, 2);
+	// Choice 0:Income(Applies to everyone)
+	// Choice 1:Costs(Applies to CorporateTaxDeclaration)
+	// Choice 2:Receipt count(Applies to PersonalTaxDeclaration)
+	// Choice 3:Address(Applies to everyone)
+	if (choice == 0 || choice == 3)
+		print_list_short(li, 0);
+	else if (choice == 1)
+		print_list_short(li, 1);
+	else if (choice == 2)
+		print_list_short(li, 2);
 	print_prompt(18, "Choose by AFM:");
 	get_user_choice(AFM_choice, 8);
-	list<TaxDeclaration*>::iterator it;
-	for(it = li.begin(); li.end() != it; it++){
-		if ((*it)->get_afm() == AFM_choice){
+	list<TaxDeclaration *>::iterator it;
+	for (it = li.begin(); li.end() != it; it++)
+	{
+		if ((*it)->get_afm() == AFM_choice)
+		{
 			curs_set(1);
 			echo();
-			if(choice == 0){
+			if (choice == 0)
+			{
 				char income[13];
 				print_prompt(19, "Income....:");
 				mvwgetnstr(wm, 19, 17, income, 12);
 				(*it)->edit(income, 1);
 			}
-			else if(choice == 1){
+			else if (choice == 1)
+			{
 				char costs[13];
 				print_prompt(19, "Costs......");
 				mvwgetnstr(wm, 19, 17, costs, 12);
 				(*it)->edit(costs, 2);
 			}
-			else if(choice == 2){
+			else if (choice == 2)
+			{
 				char rec_count[6];
 				print_prompt(19, "Receipt Count..:");
 				mvwgetnstr(wm, 19, 21, rec_count, 5);
 				(*it)->edit(rec_count, 2);
 			}
-			else if(choice == 3){
+			else if (choice == 3)
+			{
 				char address[51];
 				print_prompt(19, "Address........:");
 				mvwgetnstr(wm, 19, 21, address, 50);
@@ -217,14 +262,15 @@ void general_edit(list<TaxDeclaration*> li, int choice){
 	}
 }
 
-//That is for CorporateTaxDeclaration
+// That is for CorporateTaxDeclaration
 
-void add_new_corporate(list<TaxDeclaration*>** li, char** afm, int flag = 0){
+void add_new_corporate(list<TaxDeclaration *> **li, char **afm, int flag = 0)
+{
 	curs_set(1);
 	echo();
 	char name[51], address[51], supervisor[51], year[5], income[13] = "", costs[13] = "";
 	int year_;
-	double income_,costs_;
+	double income_, costs_;
 	// I/O
 	werase(wm);
 	print_prompt(4, "Name...........:");
@@ -237,7 +283,8 @@ void add_new_corporate(list<TaxDeclaration*>** li, char** afm, int flag = 0){
 	mvwgetnstr(wm, 7, 21, year, 4);
 	print_prompt(8, "Supervisor.....:");
 	mvwgetnstr(wm, 8, 21, supervisor, 50);
-	if (flag == 0){
+	if (flag == 0)
+	{
 		print_prompt(9, "Income.........:");
 		mvwgetnstr(wm, 9, 21, income, 12);
 		print_prompt(10, "Costs...........");
@@ -249,13 +296,14 @@ void add_new_corporate(list<TaxDeclaration*>** li, char** afm, int flag = 0){
 	year_ = atoi(year);
 	income_ = atof(income);
 	costs_ = atof(costs);
-	CorporateTaxDeclaration* ptr = new CorporateTaxDeclaration(name, address, *afm, year_, income_, costs_, supervisor);
+	CorporateTaxDeclaration *ptr = new CorporateTaxDeclaration(name, address, *afm, year_, income_, costs_, supervisor);
 	(**li).push_back(ptr);
 }
 
-//That is for PersonalTaxDeclaration
+// That is for PersonalTaxDeclaration
 
-void add_new_personal(list<TaxDeclaration*>** li){
+void add_new_personal(list<TaxDeclaration *> **li)
+{
 	curs_set(1);
 	echo();
 	char name[51], address[51], afm[8], rec_count[6], year[5], income[13], nt_lim[8];
@@ -283,44 +331,52 @@ void add_new_personal(list<TaxDeclaration*>** li){
 	income_ = atof(income);
 	rec_count_ = atoi(rec_count);
 	no_tax = atof(nt_lim);
-	PersonalTaxDeclaration* ptr = new PersonalTaxDeclaration(name, address, afm, year_, income_, no_tax, rec_count_);
+	PersonalTaxDeclaration *ptr = new PersonalTaxDeclaration(name, address, afm, year_, income_, no_tax, rec_count_);
 	(**li).push_back(ptr);
 }
 
-//This adds a new CorporateTaxDeclaration but extracts the cost and income information from a file.
+// This adds a new CorporateTaxDeclaration but extracts the cost and income information from a file.
 
-void add_new_corporate_wfile(list<TaxDeclaration*> ***li){
+void add_new_corporate_wfile(list<TaxDeclaration *> ***li)
+{
 	char *filename = new char[50];
 	print_prompt(18, "Give the filename:");
 	get_user_choice(filename, 50);
 	char *afm = new char[8];
 	add_new_corporate(*li, &afm, 1);
 	wrefresh(wm);
-	try{
-		list<TaxDeclaration*>::iterator it;
-		for(it = (***li).begin(); (***li).end() != it; it++){
-			if((*it)->get_afm() == afm){
+	try
+	{
+		list<TaxDeclaration *>::iterator it;
+		for (it = (***li).begin(); (***li).end() != it; it++)
+		{
+			if ((*it)->get_afm() == afm)
+			{
 				(*it)->file_input(filename);
 				break;
 			}
 		}
 	}
-	catch(int ex){
-		if(ex==404){
+	catch (int ex)
+	{
+		if (ex == 404)
+		{
 			print_prompt(14, "404 ERROR - CANNOT FIND INPUT FILE");
-			(***li).pop_back(); //Hadn't I deleted the last element, it'd have added a TaxDeclaration without any costs and/or income
-			delete[] afm; //It was allocated using "new"
-			delete[] filename; //Same.
+			(***li).pop_back(); // Hadn't I deleted the last element, it'd have added a TaxDeclaration without any costs and/or income
+			delete[] afm;		// It was allocated using "new"
+			delete[] filename;	// Same.
 			getch();
 		}
-		if(ex==99){
+		if (ex == 99)
+		{
 			print_prompt(14, "\nERROR IN FILE , TYPE OF MONEY (I/C) IS CORRUPTED");
 			(***li).pop_back();
 			delete[] afm;
 			delete[] filename;
 			getch();
 		}
-		if(ex==150){
+		if (ex == 150)
+		{
 			print_prompt(14, "\nUNKNONN ERROR - check throw declaration in code");
 			(***li).pop_back();
 			delete[] afm;
@@ -330,15 +386,17 @@ void add_new_corporate_wfile(list<TaxDeclaration*> ***li){
 	}
 }
 
-//The shell is needed to pass compilation because the submenu_1 function can only give up to double pointers and a triple pointer is required for add_new_corporate_wfile
+// The shell is needed to pass compilation because the submenu_1 function can only give up to double pointers and a triple pointer is required for add_new_corporate_wfile
 
-void add_new_corporate_wfile_shell(list<TaxDeclaration*> **li){
+void add_new_corporate_wfile_shell(list<TaxDeclaration *> **li)
+{
 	add_new_corporate_wfile(&li);
 }
 
-//Change the Cost and Income attributes with the ones extracted from the specified file.
+// Change the Cost and Income attributes with the ones extracted from the specified file.
 
-void edit_corp_wfile(list<TaxDeclaration*>** li){
+void edit_corp_wfile(list<TaxDeclaration *> **li)
+{
 	char *filename = new char[50];
 	print_prompt(18, "Give the filename:");
 	get_user_choice(filename, 50);
@@ -346,27 +404,34 @@ void edit_corp_wfile(list<TaxDeclaration*>** li){
 	print_list_short(**li, 1);
 	print_prompt(18, "Choose by AFM:");
 	get_user_choice(AFM_choice, 8);
-	try{
-		list<TaxDeclaration*>::iterator it;
-		for(it = (**li).begin(); (**li).end() != it; it++){
-			if((*it)->get_afm() == AFM_choice){
+	try
+	{
+		list<TaxDeclaration *>::iterator it;
+		for (it = (**li).begin(); (**li).end() != it; it++)
+		{
+			if ((*it)->get_afm() == AFM_choice)
+			{
 				(*it)->file_input(filename);
 				break;
 			}
 		}
 	}
-	catch(int ex){
-		if(ex==404){
+	catch (int ex)
+	{
+		if (ex == 404)
+		{
 			print_prompt(14, "404 ERROR - CANNOT FIND INPUT FILE");
 			delete[] filename;
 			getch();
 		}
-		if(ex==99){
+		if (ex == 99)
+		{
 			print_prompt(14, "\nERROR IN FILE , TYPE OF MONEY (I/C) IS CORRUPTED");
 			delete[] filename;
 			getch();
 		}
-		if(ex==150){
+		if (ex == 150)
+		{
 			print_prompt(14, "\nUNKNONN ERROR - check throw declaration in code");
 			delete[] filename;
 			getch();
@@ -374,77 +439,90 @@ void edit_corp_wfile(list<TaxDeclaration*>** li){
 	}
 }
 
-//This function searches deals with choice 4.c and finds out what to print. Essentially it prints the top ten TaxDeclarations from each kind.
+// This function searches deals with choice 4.c and finds out what to print. Essentially it prints the top ten TaxDeclarations from each kind.
 
-void top_ten_each_kind(list<TaxDeclaration*> **li){
+void top_ten_each_kind(list<TaxDeclaration *> **li)
+{
 	werase(wm);
 	wrefresh(wm);
-	double ins=0;
-	int counterp=0, counterc=0, counter=0;
+	double ins = 0;
+	int counterp = 0, counterc = 0, counter = 0;
 	int sizeC; // number of Corporate Declarations
 	int sizeP; // number of Personal Declarations
 	PersonalTaxDeclaration pers_ref;
 	CorporateTaxDeclaration corp_ref;
-	list<TaxDeclaration*>::iterator it;
-	for(it = (*li)->begin(); it != (*li)->end(); it++){
-    if(typeid(*(*it)) == typeid(pers_ref)) counterp++; // how many P declarations
-    else if(typeid(*(*it)) == typeid(corp_ref)) counterc++; // how many C declarations
+	list<TaxDeclaration *>::iterator it;
+	for (it = (*li)->begin(); it != (*li)->end(); it++)
+	{
+		if (typeid(*(*it)) == typeid(pers_ref))
+			counterp++; // how many P declarations
+		else if (typeid(*(*it)) == typeid(corp_ref))
+			counterc++; // how many C declarations
 	}
 	sizeC = counterc; // number of Corporate Declarations
-	sizeP = counterp;// number of Personal Declarations
+	sizeP = counterp; // number of Personal Declarations
 	// allocating memory on arrays with taxes and afms accordingly
 	double *maxP = new double[sizeP];
 	double *maxC = new double[sizeC];
 	string *afmP = new string[sizeP];
 	string *afmC = new string[sizeC];
 	// initialization of arrays with nothing at first
-	for(counter = 0; counter < sizeP; counter++){
-		maxP[counter] = 0; // initilazing array type double
-		afmP[counter] = "N/A"; //initilazing array type string
+	for (counter = 0; counter < sizeP; counter++)
+	{
+		maxP[counter] = 0;	   // initilazing array type double
+		afmP[counter] = "N/A"; // initilazing array type string
 	}
-	for(counter = 0;counter < sizeC; counter++){
+	for (counter = 0; counter < sizeC; counter++)
+	{
 		maxC[counter] = 0;
 		afmC[counter] = "N/A";
 	}
 	counterp = 0;
 	counterc = 0;
-  counter = 0;
-	for(it = (*li)->begin(); it != (*li)->end(); it++){
-		ins=(*it)->calculate_taxes();
-    if(typeid(*(*it)) == typeid(pers_ref)){
-      maxP[counterp] = ins; // initialization with taxes from objects
-      afmP[counterp] = (*it)->get_afm(); // initialization with afm's from objects
-      counterp++;
-    }
-    else if(typeid(*(*it)) == typeid(corp_ref)){
-      maxC[counterc] = ins; // initialization with taxes from objects
-      afmC[counterc] = (*it)->get_afm(); // initialization with afm's from objects
-      counterc++;
-    }
+	counter = 0;
+	for (it = (*li)->begin(); it != (*li)->end(); it++)
+	{
+		ins = (*it)->calculate_taxes();
+		if (typeid(*(*it)) == typeid(pers_ref))
+		{
+			maxP[counterp] = ins;			   // initialization with taxes from objects
+			afmP[counterp] = (*it)->get_afm(); // initialization with afm's from objects
+			counterp++;
+		}
+		else if (typeid(*(*it)) == typeid(corp_ref))
+		{
+			maxC[counterc] = ins;			   // initialization with taxes from objects
+			afmC[counterc] = (*it)->get_afm(); // initialization with afm's from objects
+			counterc++;
+		}
 		counter++; // forwards
 	}
-	//sort the arrays
-	for(it = (*li)->begin(); it != (*li)->end(); it++){
-		//type id code here that works to choose which arrays to give, let's suppose we got all of them in 1 for now.
-		if(typeid((*it)) == typeid(pers_ref)) (*it)->sort_arrays(maxP,afmP,sizeP); // personal typeid
-		if(typeid((*it)) == typeid(corp_ref)) (*it)->sort_arrays(maxC,afmC,sizeC); // corporate typeid
+	// sort the arrays
+	for (it = (*li)->begin(); it != (*li)->end(); it++)
+	{
+		// type id code here that works to choose which arrays to give, let's suppose we got all of them in 1 for now.
+		if (typeid((*it)) == typeid(pers_ref))
+			(*it)->sort_arrays(maxP, afmP, sizeP); // personal typeid
+		if (typeid((*it)) == typeid(corp_ref))
+			(*it)->sort_arrays(maxC, afmC, sizeC); // corporate typeid
 	}
 	print_for_top_ten(sizeC, afmC, &li, 1);
 	yo_wait(18, "Press anything to proceed");
 	print_for_top_ten(sizeP, afmP, &li, 1);
 	yo_wait(18, "Press anything to return.");
-	//DELETE DYNAMICALLY ALLOCATED MEMORY
+	// DELETE DYNAMICALLY ALLOCATED MEMORY
 	delete[] maxP;
 	delete[] maxC;
 	delete[] afmP;
 	delete[] afmC;
 }
 
-//#################################################################################### MENU STUFF ####################################################################################
+// #################################################################################### MENU STUFF ####################################################################################
 
-//Prepare the UI
+// Prepare the UI
 
-void init_screen(){
+void init_screen()
+{
 	initscr();
 	start_color();
 	cbreak();
@@ -481,216 +559,365 @@ void init_screen(){
 	wrefresh(wt);
 }
 
-//Main menu
+// Main menu
 
-void menu(){
-	list<TaxDeclaration*> general_purp;
-	const char* Items[] = {
+void menu()
+{
+	list<TaxDeclaration *> general_purp;
+	const char *Items[] = {
 		"[1]...New tax declaration",
 		"[2]...Modify tax declaration",
 		"[3]...Cancel tax declaration",
 		"[4]...Additional Information",
-		"[5]...Exit"
-	};
+		"[5]...Exit"};
 	int Cur = 0;
 	int ch, i;
 	int flag = 0;
-	do{
+	do
+	{
 		werase(wm);
 		mvwprintw(wm, 2, 16, "MENU");
-		for(i = 0; i < 5; i++){
-			if(i == Cur)
+		for (i = 0; i < 5; i++)
+		{
+			if (i == Cur)
 				wattr_on(wm, A_REVERSE, 0);
-			mvwprintw(wm, 4+i, 5, Items[i]);
+			mvwprintw(wm, 4 + i, 5, "%s", Items[i]);
 			wattr_off(wm, A_REVERSE, 0);
 		}
 		mvwprintw(wm, 14, 5, "Choice: ");
-		wprintw(wm, "%1d", Cur+1);
+		wprintw(wm, "%1d", Cur + 1);
 		wrefresh(wm);
-		ch=wgetch(wm);
-		switch(ch){
-			case '1':Cur = 0;submenu_1(&general_purp);break;
-			case '2':Cur = 1;submenu_2(&general_purp);break;
-			case '3':Cur = 2;cancel_tax_declaration(general_purp);break;
-			case '4':Cur = 3;submenu_4(&general_purp);break;
-			case '5':flag = 1;break;
-			case KEY_UP:
-			case KEY_LEFT: Cur--; if (Cur < 0) Cur = 4; break;
-			case KEY_DOWN:
-			case KEY_RIGHT: Cur++; if(Cur > 4) Cur = 0; break;
-			case 27: flag = 1; break;
-			case 32:
-			case 13:
-				switch (Cur){
-					case 0:submenu_1(&general_purp);break;
-					case 1:submenu_2(&general_purp);break;
-					case 2:cancel_tax_declaration(general_purp);break;
-					case 3:submenu_4(&general_purp);break;
-					case 4:flag = 1;break;
-				}
+		ch = wgetch(wm);
+		switch (ch)
+		{
+		case '1':
+			Cur = 0;
+			submenu_1(&general_purp);
+			break;
+		case '2':
+			Cur = 1;
+			submenu_2(&general_purp);
+			break;
+		case '3':
+			Cur = 2;
+			cancel_tax_declaration(general_purp);
+			break;
+		case '4':
+			Cur = 3;
+			submenu_4(&general_purp);
+			break;
+		case '5':
+			flag = 1;
+			break;
+		case KEY_UP:
+		case KEY_LEFT:
+			Cur--;
+			if (Cur < 0)
+				Cur = 4;
+			break;
+		case KEY_DOWN:
+		case KEY_RIGHT:
+			Cur++;
+			if (Cur > 4)
+				Cur = 0;
+			break;
+		case 27:
+			flag = 1;
+			break;
+		case 32:
+		case 13:
+			switch (Cur)
+			{
+			case 0:
+				submenu_1(&general_purp);
+				break;
+			case 1:
+				submenu_2(&general_purp);
+				break;
+			case 2:
+				cancel_tax_declaration(general_purp);
+				break;
+			case 3:
+				submenu_4(&general_purp);
+				break;
+			case 4:
+				flag = 1;
+				break;
+			}
 		}
-	}while(!flag);
+	} while (!flag);
 }
 
-//Submenu for choice 1
+// Submenu for choice 1
 
-void submenu_1(list<TaxDeclaration*>* li){
+void submenu_1(list<TaxDeclaration *> *li)
+{
 	char *afm = new char[9];
-	const char* Items[] = {
+	const char *Items[] = {
 		"[1]...Corporate",
 		"[2]...Personal",
 		"[3]...Corporate (extract Income and Costs from file)",
-		"[4]...Back to main menu"
-	};
+		"[4]...Back to main menu"};
 	int Cur = 0;
 	int ch, i;
 	int flag = 0;
-	do{
+	do
+	{
 		werase(wm);
 		mvwprintw(wm, 2, 16, "Submenu 1");
-		for(int i = 0; i < 4;i ++){
-			if(i==Cur)
+		for (int i = 0; i < 4; i++)
+		{
+			if (i == Cur)
 				wattr_on(wm, A_REVERSE, 0);
-			mvwprintw(wm, 4+i, 5, Items[i]);
+			mvwprintw(wm, 4 + i, 5, "%s", Items[i]);
 			wattr_off(wm, A_REVERSE, 0);
 		}
 		mvwprintw(wm, 14, 5, "Choice: ");
-		wprintw(wm, "%1d", Cur+1);
+		wprintw(wm, "%1d", Cur + 1);
 		wrefresh(wm);
-		ch=wgetch(wm);
-		switch(ch){
-			case '1':Cur = 0;add_new_corporate(&li, &afm);break;
-			case '2':Cur = 1;add_new_personal(&li);break;
-			case '3':Cur = 2;add_new_corporate_wfile_shell(&li);break;
-			case '4':flag = 1; break;
-			case KEY_UP:
-			case KEY_LEFT: Cur--; if (Cur < 0) Cur = 3; break;
-			case KEY_DOWN:
-			case KEY_RIGHT: Cur++; if(Cur > 3) Cur = 0; break;
-			case 27: flag = 1; break;
-			case 32:
-			case 13:
-				switch (Cur){
-					case 0:add_new_corporate(&li, &afm);break;
-					case 1:add_new_personal(&li);break;
-					case 2:add_new_corporate_wfile_shell(&li);break;
-					case 3:flag = 1;break;
-				}
+		ch = wgetch(wm);
+		switch (ch)
+		{
+		case '1':
+			Cur = 0;
+			add_new_corporate(&li, &afm);
+			break;
+		case '2':
+			Cur = 1;
+			add_new_personal(&li);
+			break;
+		case '3':
+			Cur = 2;
+			add_new_corporate_wfile_shell(&li);
+			break;
+		case '4':
+			flag = 1;
+			break;
+		case KEY_UP:
+		case KEY_LEFT:
+			Cur--;
+			if (Cur < 0)
+				Cur = 3;
+			break;
+		case KEY_DOWN:
+		case KEY_RIGHT:
+			Cur++;
+			if (Cur > 3)
+				Cur = 0;
+			break;
+		case 27:
+			flag = 1;
+			break;
+		case 32:
+		case 13:
+			switch (Cur)
+			{
+			case 0:
+				add_new_corporate(&li, &afm);
+				break;
+			case 1:
+				add_new_personal(&li);
+				break;
+			case 2:
+				add_new_corporate_wfile_shell(&li);
+				break;
+			case 3:
+				flag = 1;
+				break;
+			}
 		}
-	}while(!flag);
+	} while (!flag);
 	delete[] afm;
 }
 
-//Submenu for choice 2
+// Submenu for choice 2
 
-void submenu_2(list<TaxDeclaration*>* li){
-	const char* Items[] = {
+void submenu_2(list<TaxDeclaration *> *li)
+{
+	const char *Items[] = {
 		"[1]...Income",
 		"[2]...Costs",
 		"[3]...Receipt Count",
 		"[4]...Address",
 		"[5]...Extract Costs and Income from file (Corporate)",
-		"[6]...Back to main menu"
-	};
+		"[6]...Back to main menu"};
 	int Cur = 0;
 	int ch, i;
 	int flag = 0;
-	do{
+	do
+	{
 		werase(wm);
 		mvwprintw(wm, 2, 16, "Submenu 2");
-		for(int i = 0; i < 6; i++){
-			if(i == Cur)
+		for (int i = 0; i < 6; i++)
+		{
+			if (i == Cur)
 				wattr_on(wm, A_REVERSE, 0);
-			mvwprintw(wm, 4+i, 5, Items[i]);
+			mvwprintw(wm, 4 + i, 5, "%s", Items[i]);
 			wattr_off(wm, A_REVERSE, 0);
 		}
 		mvwprintw(wm, 14, 5, "Choice: ");
-		wprintw(wm, "%1d", Cur+1);
+		wprintw(wm, "%1d", Cur + 1);
 		wrefresh(wm);
-		ch=wgetch(wm);
-		switch(ch){
-			case '1':Cur = 0;general_edit(*li, 0);break;
-			case '2':Cur = 1;general_edit(*li, 1);break;
-			case '3':Cur = 2;general_edit(*li, 2);break;
-			case '4':Cur = 3;general_edit(*li, 3);break;
-			case '5':Cur = 4;edit_corp_wfile(&li);break;
-			case '6':flag = 1;break;
-			case KEY_UP:
-			case KEY_LEFT: Cur--; if (Cur < 0) Cur = 5; break;
-			case KEY_DOWN:
-			case KEY_RIGHT: Cur++; if(Cur > 5) Cur = 0; break;
-			case 27: flag = 1; break;
-			case 32:
-			case 13:
-				switch (Cur){
-					case 0:general_edit(*li, 0);break;
-					case 1:general_edit(*li, 1);break;
-					case 2:general_edit(*li, 2);break;
-					case 3:general_edit(*li, 3);break;
-					case 4:edit_corp_wfile(&li);break;
-					case 5:flag = 1;break;
-				}
+		ch = wgetch(wm);
+		switch (ch)
+		{
+		case '1':
+			Cur = 0;
+			general_edit(*li, 0);
+			break;
+		case '2':
+			Cur = 1;
+			general_edit(*li, 1);
+			break;
+		case '3':
+			Cur = 2;
+			general_edit(*li, 2);
+			break;
+		case '4':
+			Cur = 3;
+			general_edit(*li, 3);
+			break;
+		case '5':
+			Cur = 4;
+			edit_corp_wfile(&li);
+			break;
+		case '6':
+			flag = 1;
+			break;
+		case KEY_UP:
+		case KEY_LEFT:
+			Cur--;
+			if (Cur < 0)
+				Cur = 5;
+			break;
+		case KEY_DOWN:
+		case KEY_RIGHT:
+			Cur++;
+			if (Cur > 5)
+				Cur = 0;
+			break;
+		case 27:
+			flag = 1;
+			break;
+		case 32:
+		case 13:
+			switch (Cur)
+			{
+			case 0:
+				general_edit(*li, 0);
+				break;
+			case 1:
+				general_edit(*li, 1);
+				break;
+			case 2:
+				general_edit(*li, 2);
+				break;
+			case 3:
+				general_edit(*li, 3);
+				break;
+			case 4:
+				edit_corp_wfile(&li);
+				break;
+			case 5:
+				flag = 1;
+				break;
+			}
 		}
-	}while(!flag);
+	} while (!flag);
 }
 
-//Submenu for choice 4
+// Submenu for choice 4
 
-void submenu_4(list<TaxDeclaration*> *li){
-	const char* Items[] = {
+void submenu_4(list<TaxDeclaration *> *li)
+{
+	const char *Items[] = {
 		"[1]...Declarations with tax over X",
 		"[2]...Declarations with costs over X or with receipts",
 		"[3]...Top 10 declarations of each kind",
-		"[4]...Back to main menu"
-	};
+		"[4]...Back to main menu"};
 	int Cur = 0;
 	int ch, i;
 	int flag = 0;
-	do{
+	do
+	{
 		werase(wm);
 		mvwprintw(wm, 2, 16, "Submenu 4");
-		for(i = 0; i < 4; i++){
-			if(i == Cur)
+		for (i = 0; i < 4; i++)
+		{
+			if (i == Cur)
 				wattr_on(wm, A_REVERSE, 0);
-			mvwprintw(wm, 4+i, 5, Items[i]);
+			mvwprintw(wm, 4 + i, 5, "%s", Items[i]);
 			wattr_off(wm, A_REVERSE, 0);
 		}
 		mvwprintw(wm, 14, 5, "Choice: ");
-		wprintw(wm, "%1d", Cur+1);
+		wprintw(wm, "%1d", Cur + 1);
 		wrefresh(wm);
-		ch=wgetch(wm);
-		switch(ch){
-			case '1':decl_more_than_x(&li);Cur = 0;break;
-			case '2':have_receipts_or_costs(&li);Cur = 1;break;
-			case '3':top_ten_each_kind(&li);Cur = 2;break;
-			case '4':flag = 1;break;
-			case KEY_UP:
-			case KEY_LEFT: Cur--; if (Cur < 0) Cur = 3; break;
-			case KEY_DOWN:
-			case KEY_RIGHT: Cur++; if(Cur > 3) Cur = 0; break;
-			case 27: flag = 1; break;
-			case 32:
-			case 13:
-				switch (Cur){
-					case 0:decl_more_than_x(&li);break;
-					case 1:have_receipts_or_costs(&li);break;
-					case 2:top_ten_each_kind(&li);break;
-					case 3:flag = 1;break;
-				}
+		ch = wgetch(wm);
+		switch (ch)
+		{
+		case '1':
+			decl_more_than_x(&li);
+			Cur = 0;
+			break;
+		case '2':
+			have_receipts_or_costs(&li);
+			Cur = 1;
+			break;
+		case '3':
+			top_ten_each_kind(&li);
+			Cur = 2;
+			break;
+		case '4':
+			flag = 1;
+			break;
+		case KEY_UP:
+		case KEY_LEFT:
+			Cur--;
+			if (Cur < 0)
+				Cur = 3;
+			break;
+		case KEY_DOWN:
+		case KEY_RIGHT:
+			Cur++;
+			if (Cur > 3)
+				Cur = 0;
+			break;
+		case 27:
+			flag = 1;
+			break;
+		case 32:
+		case 13:
+			switch (Cur)
+			{
+			case 0:
+				decl_more_than_x(&li);
+				break;
+			case 1:
+				have_receipts_or_costs(&li);
+				break;
+			case 2:
+				top_ten_each_kind(&li);
+				break;
+			case 3:
+				flag = 1;
+				break;
+			}
 		}
-	}while(!flag);
+	} while (!flag);
 }
 
-//after the end of a proccess, it needs to let the user see the screen printed, so it shouts "Yo man, wait up" and the programm magically stops
+// after the end of a proccess, it needs to let the user see the screen printed, so it shouts "Yo man, wait up" and the programm magically stops
 
-void yo_wait(int line, const char* ch){
+void yo_wait(int line, const char *ch)
+{
 	print_prompt(line, ch);
 	getch();
 }
 
-//Prints messages to prompt the user to enter stuff
+// Prints messages to prompt the user to enter stuff
 
-void print_prompt(int line, const char *ch){
-	mvwprintw(wm, line, 5,  ch);
+void print_prompt(int line, const char *ch)
+{
+	mvwprintw(wm, line, 5, "%s", ch);
 	wrefresh(wm);
 }
